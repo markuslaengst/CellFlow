@@ -1,0 +1,116 @@
+# RFM vs. CellFlow on EB differentiation with the fixed-Gaussian kernel: the 3-gene and the 3-PC scenario.
+# Results of docs/notebooks/riemannian_eb_scenarios_3d_fixed_gaussian.ipynb:
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/eb_scenarios_3d_fixed_gaussian.yaml
+#
+# Relative paths are relative to this file. All options: src/cellflow/experiments/_config.py.
+name: eb_scenarios_3d_fixed_gaussian
+
+data:
+  adata: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_prepared.h5ad
+  scenarios: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_scenarios.json  # selections of data/eb_ot_v2.ipynb
+  pca: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_pca.npz  # 50-component PCA of the benchmark's training cells
+  time_key: experimental_time
+  group_key: duplicate_group
+  normalize_total: 10000
+  log1p: true
+  source_time: 0.0
+  target_time: 1.0
+  split:
+    fractions: {train: 0.7, val: 0.1, test: 0.2}
+    seed: 0
+  views:
+    - name: 3 genes            # RPL12, VIM, COL3A1
+      kind: genes
+      scenario: genes/3
+      clip: true               # log-expression is non-negative
+      unit: log-expression
+    - name: 3 PCs              # PC1, PC2, PC6
+      kind: pca
+      scenario: pca/time_selected/3
+      clip: false              # PCA scores are signed
+      unit: PC score
+
+graph:
+  max_cells: 4000              # training cells over all time points, reduced to distinct points
+  seed: 0
+  kernel:
+    profile: fixed_gaussian    # fixed_gaussian | gaussian (variable) | polynomial | bump | indicator
+    sigma: null                # null: median distance to the density_k nearest neighbours; auto: chosen per view
+    density_k: 24              # auto: chosen per view (CkNN paper; settings in graph.kernel.selection)
+    delta: 2.0                 # auto: chosen per view
+    n_modes: 32
+    laplacian_type: unnormalized
+    spectral_weight_type: biharmonic
+  on_disconnected: drop        # drop the view from the comparison (with a sigma sweep) or "error"
+  sigma_sweep: [1.0, 2.0, 3.0, 4.0]
+
+# velocity field: parameters.json["model"], adapted as in riemannian_eb_genes_example.ipynb
+model:
+  condition_mode: deterministic
+  regularization: 0.0
+  pooling: attention_token
+  pooling_kwargs: {}
+  layers_before_pool:
+    transport: [{layer_type: mlp, dims: [512, 512], dropout_rate: 0.5}]
+  layers_after_pool: [{layer_type: mlp, dims: [512, 512], dropout_rate: 0.1}]
+  condition_embedding_dim: 128
+  cond_output_dropout: 0.3
+  condition_encoder_kwargs: {}
+  pool_sample_covariates: true
+  time_freqs: 1024
+  time_encoder_dims: [512, 512]
+  time_encoder_dropout: 0.1
+  hidden_dims: [512, 512]
+  hidden_dropout: 0.2
+  conditioning: film
+  decoder_dims: [1024, 1024]
+  vf_act_fn: silu
+  layer_norm_before_concatenation: false
+  linear_projection_before_concatenation: false
+
+training:
+  num_iterations: 1000
+  batch_size: 64
+  optimizer: adam
+  learning_rate: 1.0e-3
+  seed: 2026
+
+ot:                            # entropic OT, recomputed on every batch
+  epsilon: 0.05                # relative to the mean batch cost
+  cost: euclidean
+  tau_a: 1.0
+  tau_b: 1.0
+
+rfm:
+  interpolation_steps: 32
+  velocity_cap_factor: 10.0    # speed cap = factor x mean distance between independent t=0 and t=1 training cells
+  velocity_scale: current
+  loss_mode: final
+
+fm:
+  probability_path: {constant_noise: 0.0}   # the zero-noise straight path
+
+variants:                      # flow: rfm | fm; coupling: biharmonic | euclidean | independent
+  - {name: RFM + biharmonic OT, flow: rfm, coupling: biharmonic, color: "tab:green"}
+  - {name: RFM + Euclidean OT, flow: rfm, coupling: euclidean, color: "tab:cyan"}
+  - {name: FM + biharmonic OT, flow: fm, coupling: biharmonic, color: "tab:purple"}
+  - {name: FM + Euclidean OT, flow: fm, coupling: euclidean, color: "tab:pink"}
+baseline: FM + Euclidean OT    # standard CellFlow; the learned fields are compared with it
+baseline_label: CellFlow
+
+evaluation:
+  max_ode_steps: 100000        # adaptive Tsit5 steps per cell; diffrax's default 4,096 is too few for stiff RFM fields
+  field_points_per_time: 50
+  field_times: [0.0, 0.5, 1.0]
+  reference_final_time: 0.99
+  reference_steps: 800
+  reference_starts: 12
+  path_starts: 8
+  path_save_times: 101
+  intermediate_times: [0.25, 0.5, 0.75]
+  wasserstein_max_points: 1500
+
+output:
+  dir: ../../docs/notebooks/results/eb_scenarios_3d_fixed_gaussian
+  save_params: true            # params/<view>/<model>.msgpack

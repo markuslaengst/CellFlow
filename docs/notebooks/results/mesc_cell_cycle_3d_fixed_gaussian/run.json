@@ -1,0 +1,62 @@
+{
+  "name": "mesc_cell_cycle_3d_fixed_gaussian",
+  "created": "2026-11-30T14:21:26",
+  "devices": [
+    "cuda:0"
+  ],
+  "jax_version": "0.12.1",
+  "git_commit": "d55dc4f",
+  "kernel_profile": "fixed_gaussian",
+  "kernel_name": "fixed Gaussian",
+  "models": [
+    "RFM + biharmonic OT",
+    "RFM + Euclidean OT",
+    "FM + biharmonic OT",
+    "FM + Euclidean OT"
+  ],
+  "colors": {
+    "RFM + biharmonic OT": "tab:green",
+    "RFM + Euclidean OT": "tab:cyan",
+    "FM + biharmonic OT": "tab:purple",
+    "FM + Euclidean OT": "tab:pink"
+  },
+  "reference_colors": {
+    "rfm": "tab:green",
+    "fm": "tab:pink"
+  },
+  "baseline": "FM + Euclidean OT",
+  "baseline_label": "CellFlow",
+  "source_time": 0.0,
+  "target_time": 1.0,
+  "config_file": "/lustre/groups/ml01/workspace/markus.laengst/CellFlow/scripts/configs/mesc_cell_cycle_3d_fixed_gaussian.yaml",
+  "command": "run_scenario_comparison.py /lustre/groups/ml01/workspace/markus.laengst/CellFlow/scripts/configs/mesc_cell_cycle_3d_fixed_gaussian.yaml",
+  "time_levels": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "fitted_views": [
+    "3 genes",
+    "3 PCs"
+  ],
+  "dropped_views": {},
+  "finished": "2026-11-30T14:26:42",
+  "runtime_seconds": 315.91455544158816,
+  "tables": [
+    "split",
+    "views",
+    "geometry",
+    "graphs",
+    "reference",
+    "paths",
+    "summary"
+  ],
+  "views": [
+    "3 genes",
+    "3 PCs"
+  ],
+  "view_dirs": {
+    "3 genes": "3_genes",
+    "3 PCs": "3_pcs"
+  }
+}

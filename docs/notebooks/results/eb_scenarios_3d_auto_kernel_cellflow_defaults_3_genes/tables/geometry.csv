@@ -1,0 +1,20 @@
+,3 genes
+distinct graph points,3985.0
+edges,157692.0
+components,1.0
+min_degree,1.489829589612782
+median_degree,69.79216545820236
+lambda_2,0.000285361342181652
+lambda_2_over_lambda_3,0.1571752058334877
+leading_coordinate_share,0.9758876731032409
+"|spearman(Psi_1, time)|",0.3825405807099683
+"|spearman(Psi_2, time)|",0.7086389718288196
+"|spearman(Psi_3, time)|",0.553257040922591
+train cells in support,1.0
+val cells in support,1.0
+test cells in support,1.0
+training source cells,1859.0
+training target cells,2555.0
+mean distance t=0 to t=1 cells,4.660868167877197
+RFM velocity cap,46.608680725097656
+kernel sigma,1.6009367576105569

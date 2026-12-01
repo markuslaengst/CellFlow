@@ -1,0 +1,18 @@
+# The G1 -> S comparison of mesc_cell_cycle_g1_s_3d_fixed_gaussian.yaml with the RFM loss over the whole trajectory.
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/mesc_cell_cycle_g1_s_3d_fixed_gaussian_trajectory.yaml
+#
+# That run used rfm.loss_mode: final: each pair is integrated from 0 to one sampled time t and the field is regressed at
+# that single state. Here, each pair is integrated once from 0 towards 1 and the field is regressed at all 32 Euler
+# states; the sampled time offsets the grid, t_k = (t + k) / 32, so the supervised times still cover [0, 1) uniformly
+# (cellflow.solvers.OTRFlowMatching, loss_mode="trajectory"). Only the two RFM variants change; data, split, kernel,
+# network, training and evaluation are those of the base.
+base: mesc_cell_cycle_g1_s_3d_fixed_gaussian.yaml
+name: mesc_cell_cycle_g1_s_3d_fixed_gaussian_trajectory
+
+rfm:
+  loss_mode: trajectory        # regress at every Euler state of the interpolation, not only at the sampled time
+  trajectory_end_time: null    # offset grid on [0, 1), as above
+
+output:
+  dir: ../../docs/notebooks/results/mesc_cell_cycle_g1_s_3d_fixed_gaussian_trajectory

@@ -1,0 +1,65 @@
+{
+  "name": "eb_scenarios_3d_fixed_gaussian",
+  "created": "2026-11-30T10:12:32",
+  "devices": [
+    "cuda:0"
+  ],
+  "jax_version": "0.12.1",
+  "git_commit": "d55dc4f",
+  "kernel_profile": "fixed_gaussian",
+  "kernel_name": "fixed Gaussian",
+  "models": [
+    "RFM + biharmonic OT",
+    "RFM + Euclidean OT",
+    "FM + biharmonic OT",
+    "FM + Euclidean OT"
+  ],
+  "colors": {
+    "RFM + biharmonic OT": "tab:green",
+    "RFM + Euclidean OT": "tab:cyan",
+    "FM + biharmonic OT": "tab:purple",
+    "FM + Euclidean OT": "tab:pink"
+  },
+  "reference_colors": {
+    "rfm": "tab:green",
+    "fm": "tab:pink"
+  },
+  "baseline": "FM + Euclidean OT",
+  "baseline_label": "CellFlow",
+  "source_time": 0.0,
+  "target_time": 1.0,
+  "config_file": "/lustre/groups/ml01/workspace/markus.laengst/CellFlow/scripts/configs/eb_scenarios_3d_fixed_gaussian.yaml",
+  "command": "run_scenario_comparison.py /lustre/groups/ml01/workspace/markus.laengst/CellFlow/scripts/configs/eb_scenarios_3d_fixed_gaussian.yaml",
+  "time_levels": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "fitted_views": [
+    "3 PCs"
+  ],
+  "dropped_views": {
+    "3 genes": "fixed_gaussian: 6 components; increase density_k or delta."
+  },
+  "finished": "2026-11-30T10:17:35",
+  "runtime_seconds": 302.5521521875635,
+  "tables": [
+    "split",
+    "views",
+    "geometry",
+    "graphs",
+    "reference",
+    "paths",
+    "summary"
+  ],
+  "views": [
+    "3 genes",
+    "3 PCs"
+  ],
+  "view_dirs": {
+    "3 genes": "3_genes",
+    "3 PCs": "3_pcs"
+  }
+}

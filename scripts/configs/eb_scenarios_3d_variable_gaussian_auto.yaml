@@ -1,0 +1,14 @@
+# The variable-Gaussian comparison with the kernel parameters chosen per view (density_k and delta: auto; sigma is
+# not used by this profile), see cellflow.preprocessing.select_cknn_parameters.
+# Everything not set here comes from the auto-kernel configuration and its base.
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/eb_scenarios_3d_variable_gaussian_auto.yaml
+base: eb_scenarios_3d_auto_kernel.yaml
+name: eb_scenarios_3d_variable_gaussian_auto
+
+graph:
+  kernel:
+    profile: gaussian
+
+output:
+  dir: ../../docs/notebooks/results/eb_scenarios_3d_variable_gaussian_auto

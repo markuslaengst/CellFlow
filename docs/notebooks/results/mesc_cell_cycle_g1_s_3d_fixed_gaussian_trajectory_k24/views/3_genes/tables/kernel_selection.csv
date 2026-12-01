@@ -1,0 +1,2 @@
+density_k,connectivity threshold,subsample threshold (median),subsample threshold (max),delta,edges,edge fraction,mean degree,min degree,selected
+24,1.18935350100157,1.1069820747035064,1.2617029502902453,1.3247880978047575,101473,0.012815143826698206,50.99145728643216,2,True

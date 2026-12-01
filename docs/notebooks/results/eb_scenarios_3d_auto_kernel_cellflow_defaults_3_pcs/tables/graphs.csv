@@ -1,0 +1,13 @@
+,3 PCs
+nodes,4000.0
+edges,24634.0
+zero-weight support edges,0.0
+components,1.0
+density_k,5.0
+delta,1.4022187824141659
+sigma,1.2473913188181498
+min degree,0.07330002635717392
+median degree,7.936428070068359
+nodes with degree < 1e-3,0.0
+median edge weight,0.675559401512146
+drawn edges,10190.0

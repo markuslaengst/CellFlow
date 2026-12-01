@@ -1,0 +1,13 @@
+# The same comparison with the variable-Gaussian kernel (the settings of riemannian_eb_scenarios_3d.ipynb).
+# Everything not set here comes from the base configuration.
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/eb_scenarios_3d_variable_gaussian.yaml
+base: eb_scenarios_3d_fixed_gaussian.yaml
+name: eb_scenarios_3d_variable_gaussian
+
+graph:
+  kernel:
+    profile: gaussian
+
+output:
+  dir: ../../docs/notebooks/results/eb_scenarios_3d_variable_gaussian

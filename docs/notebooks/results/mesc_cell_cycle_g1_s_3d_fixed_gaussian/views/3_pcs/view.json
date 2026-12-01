@@ -1,0 +1,65 @@
+{
+  "labels": [
+    "PC1",
+    "PC3",
+    "PC4"
+  ],
+  "unit": "PC score",
+  "clip": false,
+  "fitted": true,
+  "drop_reason": null,
+  "kernel_profile": "fixed_gaussian",
+  "kernel_name": "fixed Gaussian",
+  "models": [
+    "RFM + biharmonic OT",
+    "RFM + Euclidean OT",
+    "FM + biharmonic OT",
+    "FM + Euclidean OT"
+  ],
+  "colors": {
+    "RFM + biharmonic OT": "tab:green",
+    "RFM + Euclidean OT": "tab:cyan",
+    "FM + biharmonic OT": "tab:purple",
+    "FM + Euclidean OT": "tab:pink"
+  },
+  "reference_colors": {
+    "rfm": "tab:green",
+    "fm": "tab:pink"
+  },
+  "baseline": "FM + Euclidean OT",
+  "source_time": 0.0,
+  "target_time": 1.0,
+  "kernel_selection": {
+    "profile": "fixed_gaussian",
+    "density_k": 5,
+    "delta": 1.5000582782453384,
+    "sigma": 1.9873055517391556,
+    "sigma_median": 0.4191137632122612,
+    "connectivity_delta": 1.262850070010632,
+    "robust_delta": 1.428626931662227,
+    "weakest_link_weight": 0.026802889655440823,
+    "notes": [
+      "sigma = 1.99 is 4.7 x the median neighbour distance 0.419: the longest link the graph needs is 6.03, so a single bandwidth that keeps it smooths over the dense regions. The variable-bandwidth Gaussian (profile 'gaussian', the paper's weighting) adapts to the density instead."
+    ]
+  },
+  "sigma": 1.9873055517391556,
+  "density_k": 5,
+  "delta": 1.5000582782453384,
+  "n_components": 1,
+  "n_edges": 30375,
+  "velocity_cap": 64.02228546142578,
+  "mean_distance": 6.402228355407715,
+  "field_times": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "n_parameters": 4273475,
+  "tables": [
+    "kernel_selection",
+    "training",
+    "learned_fields",
+    "endpoints",
+    "intermediate"
+  ]
+}

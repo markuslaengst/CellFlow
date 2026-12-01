@@ -61,6 +61,7 @@ def fit_kernel_nystroem(
     spectral_weight_type: str = "biharmonic",
     n_reconstruction_checks: int = 20,
     eigen_seed: int = 0,
+    sigma: float | None = None,
 ) -> KernelNystroemFit:
     """Fit a kernel graph, its Laplacian eigenpairs, and the continuous Nyström extension.
 
@@ -89,12 +90,22 @@ def fit_kernel_nystroem(
         reproduce the fitted spectral coordinates.
     eigen_seed
         Seed of the eigen-solver start vector.
+    sigma
+        Bandwidth of the ``fixed_gaussian`` profile. If :obj:`None`, the median distance of the
+        points to their ``density_k`` nearest neighbours. Ignored by the other profiles.
 
     Returns
     -------
     The fit. ``diagnostics`` contains ``edges`` (undirected, without self-loops),
     ``components``, ``min_degree``, ``median_degree``, ``lambda_2``,
-    ``max_eigen_residual``, ``extension_relative_error`` and ``fit_seconds``.
+    ``lambda_2_over_lambda_3``, ``leading_coordinate_share``, ``max_eigen_residual``,
+    ``extension_relative_error`` and ``fit_seconds``.
+
+    ``lambda_2`` of ``L = D - W`` grows with the edge weights (about as ``delta^(m+2)`` for an
+    ``m``-dimensional manifold), so it does not compare graphs of different density. The two
+    scale-free measures do: ``lambda_2_over_lambda_3`` well below 1 means a bottleneck, and
+    ``leading_coordinate_share`` is the share of the first spectral coordinate in the squared
+    spectral distance (``Psi_1`` dominates every distance when it is close to 1).
 
     Raises
     ------
@@ -103,7 +114,9 @@ def fit_kernel_nystroem(
     """
     started = time.perf_counter()
     construction_points = np.asarray(construction_points)
-    kernel = SymmetricBandwidthKernel(construction_points, profile=profile, density_k=density_k, delta=delta)
+    kernel = SymmetricBandwidthKernel(
+        construction_points, profile=profile, density_k=density_k, delta=delta, sigma=sigma
+    )
     graph = kernel.graph(include_self=laplacian_type == "normalized").astype(np.float64)
     component_count = connected_components(graph, directed=False)[0]
     if component_count != 1:
@@ -145,6 +158,8 @@ def fit_kernel_nystroem(
         "min_degree": degrees.min(),
         "median_degree": np.median(degrees),
         "lambda_2": eigenvalues[0],
+        "lambda_2_over_lambda_3": eigenvalues[0] / eigenvalues[1] if len(eigenvalues) > 1 else np.nan,
+        "leading_coordinate_share": scales[0] ** 2 / np.sum(scales**2),
         "max_eigen_residual": np.max(np.linalg.norm(laplacian @ eigenvectors - eigenvectors * eigenvalues, axis=0)),
         "extension_relative_error": np.linalg.norm(reconstruction - expected) / max(np.linalg.norm(expected), 1e-12),
         "fit_seconds": time.perf_counter() - started,

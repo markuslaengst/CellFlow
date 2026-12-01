@@ -1,0 +1,63 @@
+{
+  "labels": [
+    "Top2a",
+    "Hist1h1b",
+    "Cdc20"
+  ],
+  "unit": "log-expression",
+  "clip": true,
+  "fitted": true,
+  "drop_reason": null,
+  "kernel_profile": "fixed_gaussian",
+  "kernel_name": "fixed Gaussian",
+  "models": [
+    "RFM + biharmonic OT",
+    "RFM + Euclidean OT",
+    "FM + biharmonic OT",
+    "FM + Euclidean OT"
+  ],
+  "colors": {
+    "RFM + biharmonic OT": "tab:green",
+    "RFM + Euclidean OT": "tab:cyan",
+    "FM + biharmonic OT": "tab:purple",
+    "FM + Euclidean OT": "tab:pink"
+  },
+  "reference_colors": {
+    "rfm": "tab:green",
+    "fm": "tab:pink"
+  },
+  "baseline": "FM + Euclidean OT",
+  "source_time": 0.0,
+  "target_time": 1.0,
+  "kernel_selection": {
+    "profile": "fixed_gaussian",
+    "density_k": 5,
+    "delta": 1.4410320268598578,
+    "sigma": 0.2390677733789855,
+    "sigma_median": 0.10122658572320828,
+    "connectivity_delta": 1.1941748661033906,
+    "robust_delta": 1.3724114541522454,
+    "weakest_link_weight": 0.12758540138684793,
+    "notes": []
+  },
+  "sigma": 0.2390677733789855,
+  "density_k": 5,
+  "delta": 1.4410320268598578,
+  "n_components": 1,
+  "n_edges": 26387,
+  "velocity_cap": 14.970703125,
+  "mean_distance": 1.4970703125,
+  "field_times": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "n_parameters": 4273475,
+  "tables": [
+    "kernel_selection",
+    "training",
+    "learned_fields",
+    "endpoints",
+    "intermediate"
+  ]
+}

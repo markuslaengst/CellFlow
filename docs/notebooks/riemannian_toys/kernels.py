@@ -1,4 +1,8 @@
-"""Kernel-profile comparison on a toy domain: fit, raw fields, Euler trajectories, refinement."""
+"""Kernel-profile comparison on a toy domain: fit, raw fields, Euler trajectories, refinement.
+
+``integrate_euler_paths`` and the profile names live in :mod:`cellflow.ode_solver` and
+:mod:`cellflow.preprocessing`; they are re-exported here.
+"""
 
 import time
 
@@ -10,14 +14,13 @@ import pandas as pd
 from cellflow.ode_solver import RFMInterpolation
 from cellflow.preprocessing import fit_kernel_nystroem
 
-KERNEL_PROFILES = {
-    "fixed Gaussian": "fixed_gaussian",
-    "variable Gaussian": "gaussian",
-    "compact polynomial": "polynomial",
-    "smooth bump": "bump",
-    "binary CkNN": "indicator",
-}
+# Moved to cellflow; re-exported under the names the notebooks use.
+from cellflow.ode_solver._paths import integrate_euler_paths  # noqa: F401
+from cellflow.preprocessing._kernels import KERNEL_PROFILE_NAMES
+
+KERNEL_PROFILES = {name: profile for profile, name in KERNEL_PROFILE_NAMES.items()}
 """Display name → :class:`~cellflow.preprocessing._kernels.SymmetricBandwidthKernel` profile."""
+
 
 RAW_MODE = "unprojected"
 
@@ -112,29 +115,6 @@ def raw_field_diagnostics(models, kernels, geometry, field_points, target, time,
         })
     return fields, pd.DataFrame(rows).set_index("kernel")
 
-
-def integrate_euler_paths(interpolator, starts, target, final_time, steps):
-    """Euler-integrate the RFM field from ``t=0`` to ``final_time`` towards one target.
-
-    Each step is ``x ← project(x + h u_t(x))``. Returns ``(path, proposed)`` with shapes
-    ``(steps + 1, n, d)`` (including the starts) and ``(steps, n, d)`` (states before projection).
-    """
-    starts = jnp.asarray(starts)
-    targets = jnp.broadcast_to(jnp.asarray(target), starts.shape)
-    time_step = final_time / steps
-    step_times = np.linspace(0.0, final_time, steps + 1, dtype=np.float32)[:-1]
-
-    def integrate(initial):
-        def step(state, current_time):
-            proposed = state + time_step * interpolator.u_t(state, targets, current_time)
-            next_state = interpolator.project(proposed)
-            return next_state, (next_state, proposed)
-
-        _, (path, proposed_path) = jax.lax.scan(step, initial, jnp.asarray(step_times))
-        return jnp.concatenate((initial[None], path), axis=0), proposed_path
-
-    path, proposed = jax.jit(integrate)(starts)
-    return np.asarray(path), np.asarray(proposed)
 
 
 def make_interpolator(model, geometry, guarded):

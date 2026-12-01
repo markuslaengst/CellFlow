@@ -9,6 +9,13 @@ from cellflow.metrics._metrics import (
     compute_sinkhorn_div,
     maximum_mean_discrepancy,
 )
+from cellflow.metrics._distributions import (
+    distribution_metrics,
+    energy_distance_squared,
+    metric_table,
+    path_metrics,
+    wasserstein_2,
+)
 
 __all__ = [
     "compute_mean_metrics",
@@ -20,4 +27,9 @@ __all__ = [
     "compute_e_distance",
     "compute_e_distance_fast",
     "maximum_mean_discrepancy",
+    "distribution_metrics",
+    "energy_distance_squared",
+    "metric_table",
+    "path_metrics",
+    "wasserstein_2",
 ]

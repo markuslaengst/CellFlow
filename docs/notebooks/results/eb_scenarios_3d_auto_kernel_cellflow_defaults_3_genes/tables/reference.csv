@@ -1,0 +1,14 @@
+,3 genes
+x0,"[6.190000057220459, 3.3499999046325684, 0.0]"
+x1,"[4.929999828338623, 5.699999809265137, 3.1700000762939453]"
+pair: RFM path length,9.818155
+pair: straight length,4.101788135248228
+pair: RFM end error (t=0.99),1.9451223611831665
+13 paths: mean RFM/straight length,2.2351223577674104
+13 paths: mean RFM end error,1.8337013721466064
+RFM paths: max support ratio,0.6755594160344497
+straight paths: max support ratio,19.364310850061624
+RFM paths: clipped steps,0.0
+field: median speed RFM / FM,13.772214889526367
+field: points at the RFM speed cap,0.752
+"field: median cosine(RFM, FM)",0.3758198022842407

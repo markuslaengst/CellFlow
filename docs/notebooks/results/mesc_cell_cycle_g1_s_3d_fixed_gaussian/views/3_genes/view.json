@@ -1,0 +1,65 @@
+{
+  "labels": [
+    "Top2a",
+    "Hist1h1b",
+    "Cdc20"
+  ],
+  "unit": "log-expression",
+  "clip": true,
+  "fitted": true,
+  "drop_reason": null,
+  "kernel_profile": "fixed_gaussian",
+  "kernel_name": "fixed Gaussian",
+  "models": [
+    "RFM + biharmonic OT",
+    "RFM + Euclidean OT",
+    "FM + biharmonic OT",
+    "FM + Euclidean OT"
+  ],
+  "colors": {
+    "RFM + biharmonic OT": "tab:green",
+    "RFM + Euclidean OT": "tab:cyan",
+    "FM + biharmonic OT": "tab:purple",
+    "FM + Euclidean OT": "tab:pink"
+  },
+  "reference_colors": {
+    "rfm": "tab:green",
+    "fm": "tab:pink"
+  },
+  "baseline": "FM + Euclidean OT",
+  "source_time": 0.0,
+  "target_time": 1.0,
+  "kernel_selection": {
+    "profile": "fixed_gaussian",
+    "density_k": 5,
+    "delta": 1.7953733965706093,
+    "sigma": 0.2775788228983766,
+    "sigma_median": 0.10016265846448492,
+    "connectivity_delta": 1.5040794758762448,
+    "robust_delta": 1.7098794253053422,
+    "weakest_link_weight": 0.01689229787432041,
+    "notes": [
+      "By the paper's rule (the longest range of delta with the same topology), the data split into 2 components of sizes [3979, 1]: that split persists over delta in [1.14, 1.5) (a factor 1.32), longer than the connected graph from its threshold 1.5 up to delta = 1.8 (a factor 1.19). The connected graph bridges a gap in the data."
+    ]
+  },
+  "sigma": 0.2775788228983766,
+  "density_k": 5,
+  "delta": 1.7953733965706093,
+  "n_components": 1,
+  "n_edges": 50086,
+  "velocity_cap": 21.108177185058594,
+  "mean_distance": 2.1108176708221436,
+  "field_times": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "n_parameters": 4273475,
+  "tables": [
+    "kernel_selection",
+    "training",
+    "learned_fields",
+    "endpoints",
+    "intermediate"
+  ]
+}

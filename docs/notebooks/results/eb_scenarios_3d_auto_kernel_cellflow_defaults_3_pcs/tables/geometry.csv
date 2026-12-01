@@ -1,0 +1,20 @@
+,3 PCs
+distinct graph points,4000.0
+edges,24634.0
+components,1.0
+min_degree,0.0733000272884965
+median_degree,7.936427742242813
+lambda_2,0.008981062828570656
+lambda_2_over_lambda_3,0.6258093959867607
+leading_coordinate_share,0.6105905796624518
+"|spearman(Psi_1, time)|",0.7275621476227024
+"|spearman(Psi_2, time)|",0.1978197557785076
+"|spearman(Psi_3, time)|",0.5277374063218245
+train cells in support,0.9997645581541359
+val cells in support,0.9994505494505495
+test cells in support,0.9986267508926119
+training source cells,1859.0
+training target cells,2555.0
+mean distance t=0 to t=1 cells,18.947538375854492
+RFM velocity cap,189.4753875732422
+kernel sigma,1.2473913188181498

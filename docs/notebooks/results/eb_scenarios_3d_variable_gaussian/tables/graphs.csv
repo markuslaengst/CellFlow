@@ -1,0 +1,12 @@
+,3 genes,3 PCs
+nodes,3985.0,4000.0
+edges,220866.0,316342.0
+zero-weight support edges,0.0,0.0
+components,1.0,1.0
+density_k,24.0,24.0
+delta,2.0,2.0
+min degree,12.402787208557129,40.91573715209961
+median degree,76.61480712890625,121.10063171386719
+nodes with degree < 1e-3,0.0,0.0
+median edge weight,0.7585203051567078,0.7392853498458862
+drawn edges,9710.0,9858.0

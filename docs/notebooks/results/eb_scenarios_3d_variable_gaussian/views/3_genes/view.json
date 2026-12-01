@@ -1,0 +1,51 @@
+{
+  "labels": [
+    "RPL12",
+    "VIM",
+    "COL3A1"
+  ],
+  "unit": "log-expression",
+  "clip": true,
+  "fitted": true,
+  "drop_reason": null,
+  "kernel_profile": "gaussian",
+  "kernel_name": "variable Gaussian",
+  "models": [
+    "RFM + biharmonic OT",
+    "RFM + Euclidean OT",
+    "FM + biharmonic OT",
+    "FM + Euclidean OT"
+  ],
+  "colors": {
+    "RFM + biharmonic OT": "tab:green",
+    "RFM + Euclidean OT": "tab:cyan",
+    "FM + biharmonic OT": "tab:purple",
+    "FM + Euclidean OT": "tab:pink"
+  },
+  "reference_colors": {
+    "rfm": "tab:green",
+    "fm": "tab:pink"
+  },
+  "baseline": "FM + Euclidean OT",
+  "source_time": 0.0,
+  "target_time": 1.0,
+  "sigma": null,
+  "density_k": 24,
+  "delta": 2.0,
+  "n_components": 1,
+  "n_edges": 220866,
+  "velocity_cap": 46.608680725097656,
+  "mean_distance": 4.660868167877197,
+  "field_times": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "n_parameters": 4273475,
+  "tables": [
+    "training",
+    "learned_fields",
+    "endpoints",
+    "intermediate"
+  ]
+}

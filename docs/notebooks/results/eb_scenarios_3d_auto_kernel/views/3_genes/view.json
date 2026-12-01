@@ -1,0 +1,66 @@
+{
+  "labels": [
+    "RPL12",
+    "VIM",
+    "COL3A1"
+  ],
+  "unit": "log-expression",
+  "clip": true,
+  "fitted": true,
+  "drop_reason": null,
+  "kernel_profile": "fixed_gaussian",
+  "kernel_name": "fixed Gaussian",
+  "models": [
+    "RFM + biharmonic OT",
+    "RFM + Euclidean OT",
+    "FM + biharmonic OT",
+    "FM + Euclidean OT"
+  ],
+  "colors": {
+    "RFM + biharmonic OT": "tab:green",
+    "RFM + Euclidean OT": "tab:cyan",
+    "FM + biharmonic OT": "tab:purple",
+    "FM + Euclidean OT": "tab:pink"
+  },
+  "reference_colors": {
+    "rfm": "tab:green",
+    "fm": "tab:pink"
+  },
+  "baseline": "FM + Euclidean OT",
+  "source_time": 0.0,
+  "target_time": 1.0,
+  "kernel_selection": {
+    "profile": "fixed_gaussian",
+    "density_k": 20,
+    "delta": 1.8707524644420357,
+    "sigma": 1.6009367576105569,
+    "sigma_median": 0.13246120598249927,
+    "connectivity_delta": 1.6777040399724203,
+    "robust_delta": 1.7816690137543196,
+    "weakest_link_weight": 0.09274134967782571,
+    "notes": [
+      "By the paper's rule (the longest range of delta with the same topology), the data split into 2 components of sizes [3683, 302]: that split persists over delta in [1.29, 1.68) (a factor 1.30), longer than the connected graph from its threshold 1.68 up to delta = 1.87 (a factor 1.12). The connected graph bridges a gap in the data.",
+      "sigma = 1.6 is 12.1 x the median neighbour distance 0.132: the longest link the graph needs is 4.86, so a single bandwidth that keeps it smooths over the dense regions. The variable-bandwidth Gaussian (profile 'gaussian', the paper's weighting) adapts to the density instead."
+    ]
+  },
+  "sigma": 1.6009367576105569,
+  "density_k": 20,
+  "delta": 1.8707524644420357,
+  "n_components": 1,
+  "n_edges": 157692,
+  "velocity_cap": 46.608680725097656,
+  "mean_distance": 4.660868167877197,
+  "field_times": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "n_parameters": 4273475,
+  "tables": [
+    "kernel_selection",
+    "training",
+    "learned_fields",
+    "endpoints",
+    "intermediate"
+  ]
+}

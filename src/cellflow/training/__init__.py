@@ -9,6 +9,7 @@ from cellflow.training._callbacks import (
     WandbLogger,
 )
 from cellflow.training._trainer import CellFlowTrainer
+from cellflow.training._utils import loss_summary, train_timed
 
 __all__ = [
     "CellFlowTrainer",
@@ -21,4 +22,6 @@ __all__ = [
     "PCADecodedMetrics",
     "PCADecoder",
     "VAEDecodedMetrics",
+    "loss_summary",
+    "train_timed",
 ]

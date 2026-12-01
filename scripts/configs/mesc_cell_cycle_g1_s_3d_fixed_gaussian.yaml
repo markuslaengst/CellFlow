@@ -1,0 +1,46 @@
+# RFM vs. CellFlow on the mESC cell cycle from G1 to S, with a θ window around the G1/S boundary held out: the 3-gene and
+# the 3-PC scenario of data/mesc_cell_cycle_g1_s_scenarios.ipynb (the selection routine of data/eb_ot_v2.ipynb).
+# Results of docs/notebooks/riemannian_mesc_cell_cycle_g1_s_3d_fixed_gaussian.ipynb:
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/mesc_cell_cycle_g1_s_3d_fixed_gaussian.yaml
+#
+# The cells fall into four segments of the cycle (obs['segment'] of the prepared data):
+#   A  G1 with theta < 0.20              source       cycle_time 0
+#   B  theta in [0.20, 0.33)             held out     cycle_time 0.42  (late G1 and early S)
+#   C  S with theta >= 0.33              target       cycle_time 1
+#   D  G2M                               graph only   cycle_time 1.82
+# cycle_time is the mean theta of each segment, rescaled so that A = 0 and C = 1. D is neither source, target nor held
+# out, but its training cells stay in the graph, which therefore keeps the whole ring: forward from A to C is 0.38 of a
+# cycle, backward through D 0.62.
+#
+# Everything not set here (split, fixed-Gaussian kernel with density_k, delta and sigma chosen per view, network,
+# training, OT, RFM, evaluation) comes from eb_scenarios_3d_auto_kernel.yaml and its base, as in
+# mesc_cell_cycle_3d_fixed_gaussian.yaml (G1 -> G2M).
+base: eb_scenarios_3d_auto_kernel.yaml
+name: mesc_cell_cycle_g1_s_3d_fixed_gaussian
+
+data:
+  adata: /lustre/groups/ml01/workspace/markus.laengst/data/mesc_cell_cycle_g1_s/mesc_g1_s_prepared.h5ad  # .X = raw spliced counts
+  scenarios: /lustre/groups/ml01/workspace/markus.laengst/data/mesc_cell_cycle_g1_s/mesc_g1_s_scenarios.json
+  pca: /lustre/groups/ml01/workspace/markus.laengst/data/mesc_cell_cycle_g1_s/mesc_g1_s_pca.npz  # 50-component PCA of the training cells
+  time_key: cycle_time         # A = 0, B = 0.42, C = 1, D = 1.82
+  group_key: null              # every cell is its own group
+  source_time: 0.0             # A: early G1
+  target_time: 1.0             # C: S after the window
+  views:                       # the same split as the selection (70/10/20 per segment, seed 0, from the base)
+    - name: 3 genes            # genes/3 of mesc_g1_s_scenarios.json
+      kind: genes
+      scenario: genes/3
+      clip: true               # log-expression is non-negative
+      unit: log-expression
+    - name: 3 PCs              # pca/time_selected/3 of mesc_g1_s_scenarios.json
+      kind: pca
+      scenario: pca/time_selected/3
+      clip: false              # PCA scores are signed
+      unit: PC score
+
+evaluation:
+  intermediate_times: [0.42]   # B, the held-out window; checked against the data by the selection notebook
+
+output:
+  dir: ../../docs/notebooks/results/mesc_cell_cycle_g1_s_3d_fixed_gaussian

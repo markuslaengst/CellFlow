@@ -1,0 +1,13 @@
+,3 genes
+nodes,3985.0
+edges,157692.0
+zero-weight support edges,0.0
+components,1.0
+density_k,20.0
+delta,1.8707524644420357
+sigma,1.6009367576105569
+min degree,1.4898297786712646
+median degree,69.79216003417969
+nodes with degree < 1e-3,0.0
+median edge weight,0.9792785048484802
+drawn edges,9939.0

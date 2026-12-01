@@ -1,0 +1,38 @@
+# RFM vs. CellFlow on the mESC cell cycle over half a cycle: state A (G1, source) to state C (G2M, target), with
+# state B (S) held out as the intermediate marginal. The 3-gene and the 3-PC scenario of
+# data/mesc_cell_cycle_scenarios.ipynb (the selection routine of data/eb_ot_v2.ipynb).
+# Results of docs/notebooks/riemannian_mesc_cell_cycle_3d_fixed_gaussian.ipynb:
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/mesc_cell_cycle_3d_fixed_gaussian.yaml
+#
+# Everything not set here (split, fixed-Gaussian kernel with density_k, delta and sigma chosen per view, network,
+# training, OT, RFM, evaluation) comes from eb_scenarios_3d_auto_kernel.yaml and its base, the settings of
+# docs/notebooks/riemannian_eb_scenarios_3d_fixed_gaussian.ipynb.
+base: eb_scenarios_3d_auto_kernel.yaml
+name: mesc_cell_cycle_3d_fixed_gaussian
+
+data:
+  adata: /lustre/groups/ml01/workspace/markus.laengst/data/mesc_cell_cycle/mesc_prepared.h5ad  # .X = raw spliced counts
+  scenarios: /lustre/groups/ml01/workspace/markus.laengst/data/mesc_cell_cycle/mesc_scenarios.json
+  pca: /lustre/groups/ml01/workspace/markus.laengst/data/mesc_cell_cycle/mesc_pca.npz  # 50-component PCA of the training cells
+  time_key: phase_time         # the phases in cycle order: G1 = 0 (state A), S = 0.5 (B), G2M = 1 (C)
+  group_key: null              # every cell is its own group
+  source_time: 0.0             # A = G1
+  target_time: 1.0             # C = G2M
+  views:                       # the same split as the selection (70/10/20 per phase, seed 0, from the base)
+    - name: 3 genes            # Top2a, Hist1h1b, Cdc20 (genes/3 of mesc_scenarios.json)
+      kind: genes
+      scenario: genes/3
+      clip: true               # log-expression is non-negative
+      unit: log-expression
+    - name: 3 PCs              # PC1, PC3, PC4 (pca/time_selected/3 of mesc_scenarios.json)
+      kind: pca
+      scenario: pca/time_selected/3
+      clip: false              # PCA scores are signed
+      unit: PC score
+
+evaluation:
+  intermediate_times: [0.5]    # B = S, the only phase between source and target
+
+output:
+  dir: ../../docs/notebooks/results/mesc_cell_cycle_3d_fixed_gaussian

@@ -1,0 +1,18 @@
+# The G1 -> S comparison with the RFM trajectory loss (mesc_cell_cycle_g1_s_3d_fixed_gaussian_trajectory.yaml) and
+# k = 24 neighbours for the kernel graph and its Nystroem extension.
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/mesc_cell_cycle_g1_s_3d_fixed_gaussian_trajectory_k24.yaml
+#
+# density_k is the k of the CkNN support (rho = distance to the k-th neighbour) of the graph and of the Nystroem
+# extension to new points. The base chooses it automatically, and the selection picked k = 5 in both views; here it is
+# fixed at 24. delta and sigma stay on auto, so select_cknn_parameters chooses them for k = 24 (the connectivity
+# threshold over 80% subsets x 1.05, and the bandwidth that keeps the weakest link). Everything else is the base's.
+base: mesc_cell_cycle_g1_s_3d_fixed_gaussian_trajectory.yaml
+name: mesc_cell_cycle_g1_s_3d_fixed_gaussian_trajectory_k24
+
+graph:
+  kernel:
+    density_k: 24              # graph and Nystroem extension; delta and sigma: auto (from the base)
+
+output:
+  dir: ../../docs/notebooks/results/mesc_cell_cycle_g1_s_3d_fixed_gaussian_trajectory_k24

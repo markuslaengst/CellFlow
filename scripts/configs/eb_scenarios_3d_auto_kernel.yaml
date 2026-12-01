@@ -1,0 +1,27 @@
+# The fixed-Gaussian comparison with the kernel parameters chosen per view (density_k, delta and sigma: auto),
+# following the CkNN paper (Berry & Sauer 2019), see cellflow.preprocessing.select_cknn_parameters.
+# Everything not set here comes from the base configuration.
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/eb_scenarios_3d_auto_kernel.yaml
+#   ... --set graph.kernel.profile=gaussian      # the variable-bandwidth Gaussian, the paper's weighting
+#
+# The chosen values and every tried density_k are in views/<view>/view.json ("kernel_selection") and
+# views/<view>/tables/kernel_selection.csv of the results.
+base: eb_scenarios_3d_fixed_gaussian.yaml
+name: eb_scenarios_3d_auto_kernel
+
+graph:
+  kernel:
+    density_k: auto
+    delta: auto
+    sigma: auto
+    selection:
+      density_k_candidates: [5, 8, 10, 12, 16, 20, 24, 32]
+      subsample_fraction: 0.8    # the graph must stay connected on random subsets of 80% of its points ...
+      n_subsamples: 20           # ... in all 20 of them
+      min_link_weight: 0.01      # the weakest link that keeps the graph connected weighs at least this
+      margin: 1.05               # delta at least 5% above the largest connectivity threshold
+      seed: 0
+
+output:
+  dir: ../../docs/notebooks/results/eb_scenarios_3d_auto_kernel

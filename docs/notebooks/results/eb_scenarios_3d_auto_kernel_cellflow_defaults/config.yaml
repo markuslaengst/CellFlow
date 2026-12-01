@@ -1,0 +1,158 @@
+name: eb_scenarios_3d_auto_kernel_cellflow_defaults
+data:
+  adata: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_prepared.h5ad
+  views:
+  - name: 3 genes
+    kind: genes
+    features: null
+    scenario: genes/3
+    key: null
+    labels: null
+    clip: true
+    unit: log-expression
+  - name: 3 PCs
+    kind: pca
+    features: null
+    scenario: pca/time_selected/3
+    key: null
+    labels: null
+    clip: false
+    unit: PC score
+  time_key: experimental_time
+  group_key: duplicate_group
+  layer: null
+  normalize_total: 10000
+  log1p: true
+  scenarios: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_scenarios.json
+  pca: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_pca.npz
+  source_time: 0.0
+  target_time: 1.0
+  split:
+    fractions:
+      train: 0.7
+      val: 0.1
+      test: 0.2
+    seed: 0
+variants:
+- name: RFM + biharmonic OT
+  flow: rfm
+  coupling: biharmonic
+  color: tab:green
+  rfm: {}
+  fm: {}
+  ot: {}
+- name: RFM + Euclidean OT
+  flow: rfm
+  coupling: euclidean
+  color: tab:cyan
+  rfm: {}
+  fm: {}
+  ot: {}
+- name: FM + biharmonic OT
+  flow: fm
+  coupling: biharmonic
+  color: tab:purple
+  rfm: {}
+  fm: {}
+  ot: {}
+- name: FM + Euclidean OT
+  flow: fm
+  coupling: euclidean
+  color: tab:pink
+  rfm: {}
+  fm: {}
+  ot: {}
+graph:
+  max_cells: 4000
+  seed: 0
+  kernel:
+    profile: fixed_gaussian
+    sigma: auto
+    density_k: auto
+    delta: auto
+    n_modes: 32
+    laplacian_type: unnormalized
+    spectral_weight_type: biharmonic
+    selection:
+      density_k_candidates:
+      - 5
+      - 8
+      - 10
+      - 12
+      - 16
+      - 20
+      - 24
+      - 32
+      subsample_fraction: 0.8
+      n_subsamples: 20
+      min_link_weight: 0.01
+      margin: 1.05
+      seed: 0
+  on_disconnected: drop
+  sigma_sweep:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+model: {}
+training:
+  num_iterations: 20000
+  batch_size: 1024
+  optimizer: adam
+  learning_rate: 5.0e-05
+  optimizer_kwargs: {}
+  gradient_accumulation_steps: 20
+  seed: 0
+  valid_freq: 1000
+ot:
+  epsilon: 1.0
+  cost: sqeuclidean
+  scale_cost: mean
+  tau_a: 1.0
+  tau_b: 1.0
+  threshold: null
+  max_iterations: 2000
+rfm:
+  interpolation_steps: 300
+  velocity_cap_factor: 10.0
+  max_velocity_norm: null
+  project_to_manifold: false
+  min_gradient_norm_sq: 0.0
+  time_epsilon: 1.0e-06
+  velocity_scale: current
+  loss_mode: final
+  trajectory_end_time: null
+fm:
+  probability_path:
+    constant_noise: 0.0
+baseline: FM + Euclidean OT
+baseline_label: CellFlow
+evaluation:
+  max_ode_steps: 100000
+  rtol: 1.0e-05
+  atol: 1.0e-05
+  field_points_per_time: 50
+  field_seed: 0
+  field_times:
+  - 0.0
+  - 0.5
+  - 1.0
+  reference_final_time: 0.99
+  reference_steps: 800
+  reference_starts: 12
+  reference_start_seed: 2026
+  velocity_cap_pairs: 5000
+  velocity_cap_seed: 0
+  path_starts: 8
+  path_start_seed: 2027
+  path_save_times: 101
+  intermediate_times:
+  - 0.25
+  - 0.5
+  - 0.75
+  wasserstein_max_points: 1500
+  check_public_predict: true
+output:
+  dir: /lustre/groups/ml01/workspace/markus.laengst/CellFlow/docs/notebooks/results/eb_scenarios_3d_auto_kernel_cellflow_defaults_3_genes
+  overwrite: false
+  save_params: true

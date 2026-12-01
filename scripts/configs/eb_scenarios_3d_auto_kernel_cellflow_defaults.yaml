@@ -1,0 +1,106 @@
+# The auto-kernel comparison (fixed Gaussian; density_k, delta and sigma chosen per view) with CellFlow's default
+# training settings instead of the parameters.json network and the short training of the other EB configurations.
+# This file has no `base`: a base's `model` section would be merged into the empty one below.
+#
+#   python scripts/run_scenario_comparison.py scripts/configs/eb_scenarios_3d_auto_kernel_cellflow_defaults.yaml
+#
+# CellFlow defaults used here: CellFlow.prepare_model's network (model: {}), its optimizer
+# optax.MultiSteps(optax.adam(5e-5), 20), CellFlow.train's batch size 1024 and validation frequency 1000, the seed 0,
+# match_linear (squared Euclidean cost, epsilon 1.0, Sinkhorn threshold 1e-3 and 2000 iterations) and the
+# otrfm solver's 300 interpolation steps. CellFlow.train has no default number of iterations; 20,000 gives 1,000
+# optimizer updates. Kept from the other configurations: the data, split and views, the graph and the automatic
+# kernel parameters, the RFM speed cap (10 x the mean source-target distance) and the clip to x >= 0 of the gene
+# view, and the evaluation.
+name: eb_scenarios_3d_auto_kernel_cellflow_defaults
+
+data:
+  adata: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_prepared.h5ad
+  scenarios: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_scenarios.json  # selections of data/eb_ot_v2.ipynb
+  pca: /lustre/groups/ml01/workspace/markus.laengst/data/eb_ot_v2/eb_pca.npz  # 50-component PCA of the benchmark's training cells
+  time_key: experimental_time
+  group_key: duplicate_group
+  normalize_total: 10000
+  log1p: true
+  source_time: 0.0
+  target_time: 1.0
+  split:
+    fractions: {train: 0.7, val: 0.1, test: 0.2}
+    seed: 0
+  views:
+    - name: 3 genes            # RPL12, VIM, COL3A1
+      kind: genes
+      scenario: genes/3
+      clip: true               # log-expression is non-negative
+      unit: log-expression
+    - name: 3 PCs              # PC1, PC2, PC6
+      kind: pca
+      scenario: pca/time_selected/3
+      clip: false              # PCA scores are signed
+      unit: PC score
+
+graph:
+  max_cells: 4000
+  seed: 0
+  kernel:
+    profile: fixed_gaussian
+    density_k: auto
+    delta: auto
+    sigma: auto
+    n_modes: 32
+    laplacian_type: unnormalized
+    spectral_weight_type: biharmonic
+  on_disconnected: drop
+  sigma_sweep: [1.0, 2.0, 3.0, 4.0]
+
+model: {}                      # CellFlow.prepare_model defaults
+
+training:
+  num_iterations: 20000        # no CellFlow default; 1,000 optimizer updates with the 20-step accumulation
+  batch_size: 1024             # CellFlow.train default
+  optimizer: adam
+  learning_rate: 5.0e-5
+  gradient_accumulation_steps: 20   # optax.MultiSteps(optax.adam(5e-5), 20), CellFlow's default optimizer
+  seed: 0                      # CellFlow.prepare_model default
+  valid_freq: 1000             # CellFlow.train default
+
+ot:                            # match_linear defaults
+  epsilon: 1.0
+  cost: sqeuclidean
+  scale_cost: mean
+  tau_a: 1.0
+  tau_b: 1.0
+  threshold: null              # match_linear: 1e-3 for balanced OT
+  max_iterations: 2000         # ott Sinkhorn default
+
+rfm:
+  interpolation_steps: 300     # otrfm default
+  velocity_cap_factor: 10.0    # kept: speed cap = 10 x mean distance between independent t=0 and t=1 training cells
+  velocity_scale: current
+  loss_mode: final
+
+fm:
+  probability_path: {constant_noise: 0.0}   # prepare_model default
+
+variants:
+  - {name: RFM + biharmonic OT, flow: rfm, coupling: biharmonic, color: "tab:green"}
+  - {name: RFM + Euclidean OT, flow: rfm, coupling: euclidean, color: "tab:cyan"}
+  - {name: FM + biharmonic OT, flow: fm, coupling: biharmonic, color: "tab:purple"}
+  - {name: FM + Euclidean OT, flow: fm, coupling: euclidean, color: "tab:pink"}
+baseline: FM + Euclidean OT
+baseline_label: CellFlow
+
+evaluation:
+  max_ode_steps: 100000
+  field_points_per_time: 50
+  field_times: [0.0, 0.5, 1.0]
+  reference_final_time: 0.99
+  reference_steps: 800
+  reference_starts: 12
+  path_starts: 8
+  path_save_times: 101
+  intermediate_times: [0.25, 0.5, 0.75]
+  wasserstein_max_points: 1500
+
+output:
+  dir: ../../docs/notebooks/results/eb_scenarios_3d_auto_kernel_cellflow_defaults
+  save_params: true

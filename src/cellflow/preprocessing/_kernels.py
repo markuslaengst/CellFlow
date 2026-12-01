@@ -5,6 +5,15 @@ from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
 from sklearn.neighbors import NearestNeighbors
 
+KERNEL_PROFILE_NAMES = {
+    "fixed_gaussian": "fixed Gaussian",
+    "gaussian": "variable Gaussian",
+    "polynomial": "compact polynomial",
+    "bump": "smooth bump",
+    "indicator": "binary CkNN",
+}
+"""Kernel profile of :class:`SymmetricBandwidthKernel` → display name."""
+
 
 class SymmetricBandwidthKernel:
     """Fit symmetric affinities using kth-neighbor bandwidths.

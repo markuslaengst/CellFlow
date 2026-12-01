@@ -1,0 +1,14 @@
+,3 PCs
+x0,"[-9.050000190734863, 6.46999979019165, 0.07999999821186066]"
+x1,"[4.829999923706055, -5.010000228881836, -2.5299999713897705]"
+pair: RFM path length,27.268208
+pair: straight length,18.01407640775461
+pair: RFM end error (t=0.99),0.02871556021273136
+13 paths: mean RFM/straight length,1.44611111747065
+13 paths: mean RFM end error,0.050451330840587616
+RFM paths: max support ratio,0.6457968419797038
+straight paths: max support ratio,0.9155930656191145
+RFM paths: clipped steps,
+field: median speed RFM / FM,4.351284980773926
+field: points at the RFM speed cap,0.18
+"field: median cosine(RFM, FM)",0.7859953045845032

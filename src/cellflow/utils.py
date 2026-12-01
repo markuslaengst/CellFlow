@@ -8,7 +8,7 @@ from ott.solvers.linear import sinkhorn
 
 ScaleCost_t = float | Literal["mean", "max_cost", "median"]
 
-__all__ = ["match_linear", "default_prng_key"]
+__all__ = ["match_linear", "match_independent", "make_entropic_match_fn", "default_prng_key"]
 
 
 def match_linear(
@@ -64,6 +64,65 @@ def match_linear(
     solver = sinkhorn.Sinkhorn(threshold=threshold, **kwargs)
     out = solver(problem)
     return out.matrix
+
+
+def match_independent(source_batch: jnp.ndarray, target_batch: jnp.ndarray) -> jnp.ndarray:
+    """The independent coupling: uniform weight ``1 / (n m)`` on every source-target pair.
+
+    Use it as ``match_fn`` to train without OT; the batches are then re-paired at random.
+    """
+    n, m = source_batch.shape[0], target_batch.shape[0]
+    return jnp.full((n, m), 1.0 / (n * m), dtype=source_batch.dtype)
+
+
+def make_entropic_match_fn(
+    epsilon: float,
+    embed: Any | None = None,
+    cost_fn: costs.CostFn | None = None,
+    scale_cost: ScaleCost_t = "mean",
+    tau_a: float = 1.0,
+    tau_b: float = 1.0,
+    threshold: float = 1e-5,
+    max_iterations: int = 5000,
+):
+    """Entropic OT matching (:func:`match_linear`), optionally in an embedding of the points.
+
+    Parameters
+    ----------
+    epsilon
+        Entropic regularization, relative to the scaled cost (``scale_cost="mean"``: the mean batch cost).
+    embed
+        Map applied to both batches before the cost, e.g. ``jax.vmap(nystroem.extend_point)``. With a
+        Nyström embedding in biharmonic spectral coordinates, the Euclidean cost is the biharmonic
+        distance. If :obj:`None`, the points are matched in their own coordinates.
+    cost_fn
+        Cost on the (embedded) points. If :obj:`None`, the unsquared Euclidean distance.
+    scale_cost, tau_a, tau_b, threshold
+        See :func:`match_linear`. ``tau_a``, ``tau_b`` < 1 give unbalanced OT.
+    max_iterations
+        Maximal number of Sinkhorn iterations.
+
+    Returns
+    -------
+    A function ``(source_batch, target_batch) -> coupling``.
+    """
+    embed = (lambda points: points) if embed is None else embed
+    cost_fn = costs.Euclidean() if cost_fn is None else cost_fn
+
+    def match(source_batch, target_batch):
+        return match_linear(
+            embed(jnp.asarray(source_batch)),
+            embed(jnp.asarray(target_batch)),
+            cost_fn=cost_fn,
+            epsilon=epsilon,
+            scale_cost=scale_cost,
+            tau_a=tau_a,
+            tau_b=tau_b,
+            threshold=threshold,
+            max_iterations=max_iterations,
+        )
+
+    return match
 
 
 def default_prng_key(rng: jax.Array | None) -> jax.Array:

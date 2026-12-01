@@ -1,21 +1,28 @@
-"""CellFlow helpers for the toy notebooks: data, OT matching, training, prediction, learned fields and paths."""
+"""CellFlow helpers for the toy notebooks: data, OT matching, training, prediction, learned fields and paths.
 
-import time
+The transport AnnData and model setup, the entropic OT matching, timed training and the learned-field
+integration live in :mod:`cellflow.model`, :mod:`cellflow.utils`, :mod:`cellflow.training` and
+:mod:`cellflow.ode_solver`; they are re-exported here under their old names.
+"""
 
-import anndata as ad
-import diffrax
-import jax
-import jax.numpy as jnp
 import numpy as np
 import pandas as pd
-from ott.geometry import costs
 from scipy.spatial.distance import cdist
 
 from cellflow.data._dataloader import TrainSampler
-from cellflow.model import CellFlow
-from cellflow.utils import match_linear
 
-SOURCE_KEY = "control"
+# Moved to cellflow; re-exported under the names the notebooks use.
+from cellflow.model._transport import SOURCE_KEY  # noqa: F401
+from cellflow.model._transport import make_transport_adata as make_toy_adata  # noqa: F401
+from cellflow.model._transport import prepare_transport_model as prepare_toy_model  # noqa: F401
+from cellflow.ode_solver._paths import (  # noqa: F401
+    evaluate_learned_field,
+    inference_inputs,
+    integrate_learned_paths,
+)
+from cellflow.training._utils import loss_summary, train_timed  # noqa: F401
+from cellflow.utils import make_entropic_match_fn  # noqa: F401
+
 
 DEFAULT_ARCHITECTURE = {
     "condition_mode": "deterministic",
@@ -45,27 +52,7 @@ ARCHITECTURE_NAMES = (
 
 
 # Data --------------------------------------------------------------------------------------------
-def make_toy_adata(source, target, target_key):
-    """AnnData with the source cloud as control and the target cloud flagged by ``target_key``."""
-    n_source, n_target = len(source), len(target)
-    return ad.AnnData(
-        X=np.vstack((source, target)),
-        obs=pd.DataFrame(
-            {
-                SOURCE_KEY: np.r_[np.ones(n_source, dtype=bool), np.zeros(n_target, dtype=bool)],
-                target_key: np.r_[np.zeros(n_source, dtype=bool), np.ones(n_target, dtype=bool)],
-            },
-            index=[f"toy_{i}" for i in range(n_source + n_target)],
-        ),
-    )
 
-
-def prepare_toy_model(adata, solver, target_key, **prepare_model_kwargs):
-    """``CellFlow`` on ``adata`` with data prepared for the single transport condition, then ``prepare_model``."""
-    model = CellFlow(adata, solver=solver)
-    model.prepare_data(sample_rep="X", control_key=SOURCE_KEY, perturbation_covariates={"transport": [target_key]})
-    model.prepare_model(**prepare_model_kwargs)
-    return model
 
 
 def check_source_target_split(model, batch_size, seed, is_source, is_target):
@@ -76,28 +63,6 @@ def check_source_target_split(model, batch_size, seed, is_source, is_target):
 
 
 # OT matching -------------------------------------------------------------------------------------
-def make_entropic_match_fn(epsilon, embed=None):
-    """Balanced entropic OT with unsquared Euclidean cost, optionally in an embedding.
-
-    With ``embed`` set to a Nyström embedding, the Euclidean cost in the weighted spectral
-    coordinates is the biharmonic distance. ``epsilon`` is relative to the mean batch cost.
-    """
-    embed = (lambda points: points) if embed is None else embed
-
-    def match(source_batch, target_batch):
-        return match_linear(
-            embed(jnp.asarray(source_batch)),
-            embed(jnp.asarray(target_batch)),
-            cost_fn=costs.Euclidean(),
-            epsilon=epsilon,
-            scale_cost="mean",
-            tau_a=1.0,
-            tau_b=1.0,
-            threshold=1e-5,
-            max_iterations=5000,
-        )
-
-    return match
 
 
 def check_coupling(coupling, n_source, n_target, atol=5e-5):
@@ -127,19 +92,7 @@ def coupling_diagnostics(coupling, cost_matrix, cost_name, label="coupling diagn
 
 
 # Training and prediction -------------------------------------------------------------------------
-def train_timed(model, num_iterations, batch_size, valid_freq=100):
-    """Train with ``CellFlow.train`` and return ``(losses, seconds)``."""
-    started = time.perf_counter()
-    model.train(num_iterations=num_iterations, batch_size=batch_size, valid_freq=valid_freq)
-    seconds = time.perf_counter() - started
-    losses = np.asarray(model.trainer.training_logs["loss"])
-    assert len(losses) == num_iterations and np.all(np.isfinite(losses))
-    assert model.solver.is_trained
-    return losses, seconds
 
-
-def loss_summary(losses):
-    return f"mean loss first 25 {losses[:25].mean():.5f}, last 25 {losses[-25:].mean():.5f}"
 
 
 def predict_target(model, adata, target_key, condition_name):
@@ -233,67 +186,7 @@ def build_matched_model(reference, adata, solver, match_fn, target_key, seed, ny
 
 
 # Learned fields and paths ------------------------------------------------------------------------
-def inference_inputs(model):
-    """Inference state, the single target condition, and deterministic encoder noise, as in ``predict``."""
-    state = model.solver.vf_state_inference
-    condition = {key: jnp.asarray(values[:1]) for key, values in model.train_data.condition_data.items()}
-    encoder_noise = jnp.zeros((1, model.solver.vf.condition_embedding_dim))
-    return state, condition, encoder_noise
 
-
-def evaluate_learned_field(model, positions, times):
-    """``v_θ(t, x | target)`` with inference weights and dropout disabled.
-
-    ``times`` is a scalar or one time per position, shape ``(n, 1)``.
-    """
-    if not model.solver.is_trained:
-        raise ValueError("Train the model first.")
-    state, condition, encoder_noise = inference_inputs(model)
-    positions = jnp.asarray(positions)
-    times = jnp.broadcast_to(jnp.asarray(times, dtype=positions.dtype), (positions.shape[0], 1))
-
-    @jax.jit
-    def evaluate(query_times, query_positions):
-        return state.apply_fn(
-            {"params": state.params}, query_times, query_positions, condition, encoder_noise=encoder_noise,
-            train=False,
-        )[0]
-
-    velocities = np.asarray(evaluate(times, positions))
-    if not np.all(np.isfinite(velocities)):
-        raise ValueError("The learned field contains non-finite velocities.")
-    return velocities
-
-
-def integrate_learned_paths(model, starts, save_times, rtol=1e-5, atol=1e-5, check_prediction=True):
-    """Integrate the learned field from each start with the predictor's Tsit5 settings, saving all times.
-
-    Returns ``(paths, solver_steps)`` with paths of shape ``(n, len(save_times), d)``. With
-    ``check_prediction``, the endpoints must match ``solver.predict``.
-    """
-    if not model.solver.is_trained:
-        raise ValueError("Train the model first.")
-    state, condition, encoder_noise = inference_inputs(model)
-    starts = np.asarray(starts)
-
-    def velocity(t, position, params):
-        return state.apply_fn({"params": params}, t, position, condition, encoder_noise, train=False)[0]
-
-    def integrate_one(params, start):
-        solution = diffrax.diffeqsolve(
-            diffrax.ODETerm(velocity), solver=diffrax.Tsit5(), t0=0.0, t1=1.0, dt0=None, y0=start, args=params,
-            stepsize_controller=diffrax.PIDController(rtol=rtol, atol=atol),
-            saveat=diffrax.SaveAt(ts=jnp.asarray(save_times)),
-        )
-        return solution.ys, solution.stats["num_steps"]
-
-    paths, steps = jax.jit(jax.vmap(integrate_one, in_axes=(None, 0)))(state.params, jnp.asarray(starts))
-    paths = np.asarray(paths)
-    assert paths.shape == (len(starts), len(save_times), starts.shape[1]) and np.all(np.isfinite(paths))
-    np.testing.assert_allclose(paths[:, 0], starts)
-    if check_prediction:
-        np.testing.assert_allclose(paths[:, -1], model.solver.predict(starts, condition), rtol=1e-4, atol=1e-4)
-    return paths, np.asarray(steps)
 
 
 def path_domain_summary(geometry, starts, trajectories, solver_steps, tol=1e-4):

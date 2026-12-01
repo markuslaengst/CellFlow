@@ -1,0 +1,38 @@
+{
+  "labels": [
+    "RPL12",
+    "VIM",
+    "COL3A1"
+  ],
+  "unit": "log-expression",
+  "clip": true,
+  "fitted": false,
+  "drop_reason": "fixed_gaussian: 6 components; increase density_k or delta.",
+  "kernel_profile": "fixed_gaussian",
+  "kernel_name": "fixed Gaussian",
+  "models": [
+    "RFM + biharmonic OT",
+    "RFM + Euclidean OT",
+    "FM + biharmonic OT",
+    "FM + Euclidean OT"
+  ],
+  "colors": {
+    "RFM + biharmonic OT": "tab:green",
+    "RFM + Euclidean OT": "tab:cyan",
+    "FM + biharmonic OT": "tab:purple",
+    "FM + Euclidean OT": "tab:pink"
+  },
+  "reference_colors": {
+    "rfm": "tab:green",
+    "fm": "tab:pink"
+  },
+  "baseline": "FM + Euclidean OT",
+  "source_time": 0.0,
+  "target_time": 1.0,
+  "sigma": 0.14417024840629755,
+  "n_components": 6,
+  "n_edges": 220333,
+  "tables": [
+    "sigma_sweep"
+  ]
+}

@@ -1,0 +1,4 @@
+,median speed,median speed,median speed,median cosine with CellFlow field,median cosine with CellFlow field,median cosine with CellFlow field
+,0.0,0.5,1.0,0.0,0.5,1.0
+RFM + Euclidean OT,5.235219478607178,0.49700936675071716,4.412784576416016,1.0,1.0,1.0
+RFM + biharmonic OT,4.823897361755371,0.564521312713623,4.9996747970581055,0.9928147792816162,0.9171497821807861,0.9706798791885376
